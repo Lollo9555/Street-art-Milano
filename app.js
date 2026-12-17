@@ -23,7 +23,7 @@ function salva(){const t=db.transaction('s','readwrite');t.objectStore('s').put(
 
 const riga=(l,v,c='')=>`<div class="r"><span>${l}</span><b class="${c}">${v}</b></div>`;
 const btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
-const azioni=(k,id,extra='')=>`<div class="act">${extra}${btn('Modifica',`form('${k}','${id}')`,'s')}${btn('Elimina',`elimina('${k}','${id}')`,'d')}</div>`;
+const azioni=(k,id,extra='')=>`<div class="act">${extra}${btn('Modifica',`apriForm('${k}','${id}')`,'s')}${btn('Elimina',`elimina('${k}','${id}')`,'d')}</div>`;
 const perData=a=>[...a].sort((x,y)=>y.data.localeCompare(x.data));
 
 function totali(){const v=sum(D.art,tot),i=sum(D.pag,p=>p.importo),u=sum(D.usc,x=>x.importo);return{v,i,u,da:sum(D.art,a=>Math.max(0,res(a))),capi:sum(D.art,a=>a.qta)}}
@@ -31,17 +31,17 @@ function totali(){const v=sum(D.art,tot),i=sum(D.pag,p=>p.importo),u=sum(D.usc,x
 function schedaArt(a){const r=res(a);return `<div class="c"><div class="r"><b style="text-align:left">${esc([a.tipo,a.marca].filter(Boolean).join(' ')||'Articolo')}</b><b>${eur(tot(a))}</b></div>
 <div class="m">${dit(a.data)}, ${esc(a.cliente||'senza cliente')}<br>Taglia ${esc(a.taglia||'-')}, ${esc(a.colore||'colore non indicato')}, ${a.qta} pz × ${eur(a.prezzo)}</div>
 ${riga('Da ricevere',eur(atteso(a)))}${riga('Ricevuto',eur(ric(a)),'ok')}${riga('Residuo',eur(r),r>0?'no':'ok')}
-${a.note?`<div class="m">${esc(a.note)}</div>`:''}${azioni('art',a.id,r>0?btn('Incassa',`form('pag',null,'${a.id}')`):'')}</div>`}
+${a.note?`<div class="m">${esc(a.note)}</div>`:''}${azioni('art',a.id,r>0?btn('Incassa',`apriForm('pag',null,'${a.id}')`):'')}</div>`}
 
 function lista(){const t=q.toLowerCase();const l=perData(D.art).filter(a=>[nome(a),a.colore,a.note].join(' ').toLowerCase().includes(t));$('#l').innerHTML=l.map(schedaArt).join('')||'<div class="c">Nessun articolo trovato.</div>'}
 
 function render(){const t=totali(),v=$('#v');
 $('#h').textContent={home:'Home',art:'Magazzino',pag:'Bonifici',rie:'Riepilogo'}[tab];
 $('#n').innerHTML=[['home','🏠<br>Home'],['art','👕<br>Magazzino'],['pag','💶<br>Bonifici'],['rie','📊<br>Riepilogo']].map(([k,l])=>btn(l,`vai('${k}')`,k===tab?'on':'')).join('');
-if(tab==='home')v.innerHTML=`<div class="c tag"><div>Bonifici da ricevere</div><div class="big no">${eur(t.da)}</div></div><div class="c">${riga('Totale vendite',eur(t.v))}${riga('Bonifici ricevuti',eur(t.i),'ok')}${riga('Guadagno totale (incassi − uscite)',eur(r2(t.i-t.u)))}${riga('Capi registrati',t.capi)}</div>${btn('➕ Nuovo articolo',"form('art')",'w')}${btn('➕ Registra bonifico',"form('pag')",'w')}${btn('➕ Aggiungi uscita',"form('usc')",'w s')}`;
-if(tab==='art'){v.innerHTML=`${btn('➕ Nuovo articolo',"form('art')",'w')}<label><input type="search" placeholder="Cerca cliente, marca, taglia…" value="${esc(q)}" oninput="q=this.value;lista()"></label><div id="l"></div>`;lista()}
-if(tab==='pag')v.innerHTML=btn('➕ Registra bonifico',"form('pag')",'w')+(perData(D.pag).map(p=>{const a=D.art.find(x=>x.id===p.art);return `<div class="c">${riga(esc(p.cliente||'Senza cliente'),eur(p.importo),'ok')}<div class="m">${dit(p.data)}, ${esc(p.metodo)}<br>${a?'Vendita: '+esc(nome(a)):'Non collegato a una vendita'}<br>${esc(p.note)}</div>${azioni('pag',p.id)}</div>`}).join('')||'<div class="c">Nessun bonifico registrato.</div>');
-if(tab==='rie')v.innerHTML=`<div class="c">${riga('Totale vendite',eur(t.v))}${riga('Totale incassato',eur(t.i))}${riga('Totale da incassare',eur(t.da),'no')}${riga('Entrate',eur(t.i),'ok')}${riga('Uscite',eur(t.u),'no')}${riga('Guadagno netto',eur(r2(t.i-t.u)))}${riga('Previsto a saldo completo',eur(r2(t.i+t.da-t.u)))}</div>${btn('📤 Esporta in Excel','excel()','w')}${btn('💾 Salva copia di sicurezza','backup()','w s')}<label class="btn w s" style="text-align:center">♻️ Ripristina copia<input type="file" accept=".json,application/json" hidden onchange="ripristina(this)"></label>${btn('➕ Aggiungi uscita',"form('usc')",'w')}${perData(D.usc).map(u=>`<div class="c">${riga(esc(u.descr||'Uscita'),eur(u.importo),'no')}<div class="m">${dit(u.data)} ${esc(u.note)}</div>${azioni('usc',u.id)}</div>`).join('')}`}
+if(tab==='home')v.innerHTML=`<div class="c tag"><div>Bonifici da ricevere</div><div class="big no">${eur(t.da)}</div></div><div class="c">${riga('Totale vendite',eur(t.v))}${riga('Bonifici ricevuti',eur(t.i),'ok')}${riga('Guadagno totale (incassi − uscite)',eur(r2(t.i-t.u)))}${riga('Capi registrati',t.capi)}</div>${btn('➕ Nuovo articolo',"apriForm('art')",'w')}${btn('➕ Registra bonifico',"apriForm('pag')",'w')}${btn('➕ Aggiungi uscita',"apriForm('usc')",'w s')}`;
+if(tab==='art'){v.innerHTML=`${btn('➕ Nuovo articolo',"apriForm('art')",'w')}<label><input type="search" placeholder="Cerca cliente, marca, taglia…" value="${esc(q)}" oninput="q=this.value;lista()"></label><div id="l"></div>`;lista()}
+if(tab==='pag')v.innerHTML=btn('➕ Registra bonifico',"apriForm('pag')",'w')+(perData(D.pag).map(p=>{const a=D.art.find(x=>x.id===p.art);return `<div class="c">${riga(esc(p.cliente||'Senza cliente'),eur(p.importo),'ok')}<div class="m">${dit(p.data)}, ${esc(p.metodo)}<br>${a?'Vendita: '+esc(nome(a)):'Non collegato a una vendita'}<br>${esc(p.note)}</div>${azioni('pag',p.id)}</div>`}).join('')||'<div class="c">Nessun bonifico registrato.</div>');
+if(tab==='rie')v.innerHTML=`<div class="c">${riga('Totale vendite',eur(t.v))}${riga('Totale incassato',eur(t.i))}${riga('Totale da incassare',eur(t.da),'no')}${riga('Entrate',eur(t.i),'ok')}${riga('Uscite',eur(t.u),'no')}${riga('Guadagno netto',eur(r2(t.i-t.u)))}${riga('Previsto a saldo completo',eur(r2(t.i+t.da-t.u)))}</div>${btn('📤 Esporta in Excel','excel()','w')}${btn('💾 Salva copia di sicurezza','backup()','w s')}<label class="btn w s" style="text-align:center">♻️ Ripristina copia<input type="file" accept=".json,application/json" hidden onchange="ripristina(this)"></label>${btn('➕ Aggiungi uscita',"apriForm('usc')",'w')}${perData(D.usc).map(u=>`<div class="c">${riga(esc(u.descr||'Uscita'),eur(u.importo),'no')}<div class="m">${dit(u.data)} ${esc(u.note)}</div>${azioni('usc',u.id)}</div>`).join('')}`}
 function vai(k){tab=k;render();scrollTo(0,0)}
 
 function campo([k,l,t],o){const v=o[k]??'',a=`name="${k}"`;let c;
@@ -51,7 +51,7 @@ else if(t==='met')c=`<select ${a}>${[...new Set(['Bonifico','Contanti','PayPal',
 else c=`<input ${a} value="${esc(typeof v==='number'&&t!=='int'?String(v).replace('.',','):v)}" ${t==='date'?'type="date" required':t==='int'?'inputmode="numeric"':t==='money'||t==='opt'?'inputmode="decimal"':t==='cli'?'list="cl"':''}>`;
 return `<label>${l}${c}</label>`}
 
-function form(k,id,rif){const o=id?{...D[k].find(x=>x.id===id)}:{data:oggi(),qta:1,metodo:'Bonifico'};
+function apriForm(k,id,rif){const o=id?{...D[k].find(x=>x.id===id)}:{data:oggi(),qta:1,metodo:'Bonifico'};
 if(rif){const a=D.art.find(x=>x.id===rif);Object.assign(o,{art:rif,cliente:a.cliente,importo:res(a)})}
 const campi=F[k][1].filter(c=>!(id&&c[0]==='acconto'));
 $('#f').innerHTML=`<h2>${id?'Modifica':'Nuovo'} ${F[k][0]}</h2><form novalidate>${campi.map(c=>campo(c,o)).join('')}<datalist id="cl">${[...new Set(D.art.map(a=>a.cliente))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${k==='art'?'<div class="c tag" id="tt"></div>':''}<button class="w">Salva</button>${btn('Annulla','history.back()','w s').replace('<button','<button type="button"')}</form>`;
